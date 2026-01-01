@@ -1,0 +1,45 @@
+{
+    "global": {
+        "monthlyBudgetHours": 700,
+        "killSwitch": false,
+        "defaultWarmIntervalMinutes": {
+            "min": 10,
+            "max": 14
+        }
+    },
+    "services": [
+        {
+            "name": "portfolio-v2",
+            "url": "https://portfolio-v2-n5kx.onrender.com",
+            "enabled": true,
+            "maxDailyPings": 100,
+            "activeWindow": {
+                "start": "09:00",
+                "end": "23:00",
+                "timezone": "UTC"
+            }
+        },
+        {
+            "name": "Do-Sakhi",
+            "url": "https://animegirl-bogy.onrender.com",
+            "enabled": true,
+            "maxDailyPings": 100,
+            "activeWindow": {
+                "start": "09:00",
+                "end": "23:00",
+                "timezone": "UTC"
+            }
+        },
+        {
+            "name": "Vortex",
+            "url": "https://vortex-lang.onrender.com",
+            "enabled": true,
+            "maxDailyPings": 100,
+            "activeWindow": {
+                "start": "09:00",
+                "end": "23:00",
+                "timezone": "UTC"
+            }
+        }
+    ]
+}

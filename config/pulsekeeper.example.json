@@ -1,0 +1,44 @@
+{
+    "$schema": "./pulsekeeper.schema.json",
+    "global": {
+        "monthlyBudgetHours": 700,
+        "warningThresholds": [
+            0.8,
+            0.9
+        ],
+        "killSwitch": false,
+        "defaultWarmIntervalMinutes": {
+            "min": 10,
+            "max": 14
+        },
+        "dataDir": "./data",
+        "logLevel": "info",
+        "dryRun": false
+    },
+    "services": [
+        {
+            "name": "my-api",
+            "url": "https://my-api.onrender.com/health",
+            "enabled": true,
+            "maxDailyPings": 100,
+            "activeWindow": {
+                "start": "09:00",
+                "end": "23:00",
+                "timezone": "UTC"
+            },
+            "inactivityThresholdMinutes": 30
+        },
+        {
+            "name": "my-frontend",
+            "url": "https://my-app.onrender.com",
+            "enabled": true,
+            "maxDailyPings": 80,
+            "activeWindow": {
+                "start": "08:00",
+                "end": "00:00",
+                "timezone": "America/New_York"
+            },
+            "inactivityThresholdMinutes": 60
+        }
+    ]
+}

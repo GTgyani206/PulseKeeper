@@ -1,0 +1,72 @@
+# PulseKeeper Worker Configuration
+# ==================================
+# This file configures the Cloudflare Worker for PulseKeeper.
+# See: https://developers.cloudflare.com/workers/wrangler/configuration/
+
+name = "pulsekeeper"
+main = "src/index.ts"
+compatibility_date = "2024-12-05"
+compatibility_flags = ["nodejs_compat"]
+
+# ==================================
+# KV Namespace Bindings
+# ==================================
+# PK_METRICS: Required - stores per-service metrics and global state
+# Create with: wrangler kv:namespace create "PK_METRICS"
+# For preview: wrangler kv:namespace create "PK_METRICS" --preview
+
+[[kv_namespaces]]
+binding = "PK_METRICS"
+id = "YOUR_KV_NAMESPACE_ID"
+preview_id = "YOUR_PREVIEW_KV_NAMESPACE_ID"
+
+# ==================================
+# Cron Triggers (Scheduled Events)
+# ==================================
+# Default: Every 12 minutes
+# Adjust based on your service count and quota needs
+# See: https://developers.cloudflare.com/workers/configuration/cron-triggers/
+
+[triggers]
+crons = ["*/12 * * * *"]
+
+# ==================================
+# Environment Variables
+# ==================================
+# Non-sensitive configuration. Secrets should be set via:
+#   wrangler secret put SECRET_NAME
+
+[vars]
+LOG_LEVEL = "info"
+DRY_RUN = "false"
+DEFAULT_MONTHLY_BUDGET_HOURS = "700"
+ESTIMATED_MINUTES_PER_PING = "12"
+
+# ==================================
+# Optional: Durable Objects (for strong consistency)
+# ==================================
+# Uncomment and configure if you need serialized writes.
+# See: https://developers.cloudflare.com/durable-objects/
+
+# [[durable_objects.bindings]]
+# name = "PK_COORDINATOR"
+# class_name = "PulseKeeperCoordinator"
+
+# [[migrations]]
+# tag = "v1"
+# new_classes = ["PulseKeeperCoordinator"]
+
+# ==================================
+# Development Notes
+# ==================================
+# Local testing with scheduled events:
+#   wrangler dev --test-scheduled
+#
+# Then trigger via:
+#   curl "http://localhost:8787/__scheduled?cron=*/12+*+*+*+*"
+#
+# Deploy:
+#   wrangler deploy
+#
+# View logs:
+#   wrangler tail

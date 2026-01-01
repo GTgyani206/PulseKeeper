@@ -1,0 +1,143 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "PulseKeeper Configuration",
+    "description": "Configuration file for the PulseKeeper ethical keep-alive orchestrator",
+    "type": "object",
+    "properties": {
+        "global": {
+            "type": "object",
+            "description": "Global settings that apply to all services",
+            "properties": {
+                "monthlyBudgetHours": {
+                    "type": "number",
+                    "default": 700,
+                    "minimum": 1,
+                    "maximum": 750,
+                    "description": "Monthly hour budget (must be under 750 for Render free tier)"
+                },
+                "warningThresholds": {
+                    "type": "array",
+                    "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                    },
+                    "default": [
+                        0.8,
+                        0.9
+                    ],
+                    "description": "Percentage thresholds at which to emit warnings"
+                },
+                "killSwitch": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Emergency stop - disables all pings when true"
+                },
+                "defaultWarmIntervalMinutes": {
+                    "type": "object",
+                    "description": "Default ping interval range (randomized)",
+                    "properties": {
+                        "min": {
+                            "type": "number",
+                            "default": 10
+                        },
+                        "max": {
+                            "type": "number",
+                            "default": 14
+                        }
+                    }
+                },
+                "dataDir": {
+                    "type": "string",
+                    "default": "./data",
+                    "description": "Directory for storing metrics data"
+                },
+                "logLevel": {
+                    "type": "string",
+                    "enum": [
+                        "debug",
+                        "info",
+                        "warn",
+                        "error"
+                    ],
+                    "default": "info",
+                    "description": "Logging verbosity level"
+                },
+                "dryRun": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "When true, decisions are made but no HTTP requests are sent"
+                }
+            }
+        },
+        "services": {
+            "type": "array",
+            "description": "List of services to keep alive",
+            "minItems": 1,
+            "items": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "url"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z0-9_-]+$",
+                        "description": "Unique identifier for the service"
+                    },
+                    "url": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "Health check URL (should respond to HEAD requests)"
+                    },
+                    "enabled": {
+                        "type": "boolean",
+                        "default": true,
+                        "description": "Whether this service is enabled for keep-alive"
+                    },
+                    "maxDailyPings": {
+                        "type": "integer",
+                        "default": 100,
+                        "minimum": 1,
+                        "maximum": 1000,
+                        "description": "Maximum number of pings allowed per day"
+                    },
+                    "activeWindow": {
+                        "type": "object",
+                        "description": "Time window when keep-alive is active",
+                        "properties": {
+                            "start": {
+                                "type": "string",
+                                "pattern": "^([01]\\d|2[0-3]):([0-5]\\d)$",
+                                "default": "09:00",
+                                "description": "Start time in 24-hour format (HH:MM)"
+                            },
+                            "end": {
+                                "type": "string",
+                                "pattern": "^([01]\\d|2[0-3]):([0-5]\\d)$",
+                                "default": "23:00",
+                                "description": "End time in 24-hour format (HH:MM)"
+                            },
+                            "timezone": {
+                                "type": "string",
+                                "default": "UTC",
+                                "description": "IANA timezone identifier (e.g., 'America/New_York')"
+                            }
+                        }
+                    },
+                    "inactivityThresholdMinutes": {
+                        "type": "integer",
+                        "default": 30,
+                        "minimum": 5,
+                        "maximum": 1440,
+                        "description": "Minutes of inactivity after which service may sleep"
+                    }
+                }
+            }
+        }
+    },
+    "required": [
+        "services"
+    ]
+}
